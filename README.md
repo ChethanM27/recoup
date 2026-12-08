@@ -62,7 +62,7 @@ blended number would flatter us:
 | what the gateway reported | accuracy | what we do |
 |---|---|---|
 | the truth | ~99% | act |
-| a generic code | ~29% | abstain — a human takes it |
+| a generic code | ~27% | abstain — a human takes it |
 | a wrong but valid code | **0%** | act, confidently, and be wrong |
 
 Be precise about that last row: it is **0% by construction, not by
@@ -70,7 +70,7 @@ measurement.** The corrupted codes are drawn from other causes' code sets, so a
 lookup classifier cannot recover them even in principle. It is a statement about
 the ceiling of reading decline codes — when an issuer masks a dead card behind
 `insufficient_funds`, nothing in the payload can tell you — not an empirical
-score this classifier happened to earn. About 59% of all errors get caught by the
+score this classifier happened to earn. About 53% of all errors get caught by the
 confidence floor before anything happens. The rest is quantified, in rupees, in
 `evaluate.py` and on the dashboard.
 
@@ -80,9 +80,9 @@ actually work — without telling it:
 
 | world | lift | forbidden retries |
 |---|---|---|
-| aligned | 25.5pp | 0 |
-| scrambled | 15.0pp | 0 |
-| inverted | 11.0pp | 0 |
+| aligned | 29.4pp | 0 |
+| scrambled | 15.3pp | 0 |
+| inverted | 6.9pp | 0 |
 
 The claimed number degrades toward zero, which is what an honest measurement
 does when the beliefs behind it are wrong. The guardrails do not move, because
@@ -163,16 +163,16 @@ treatment rate minus control rate.
 On a 600-event batch:
 
 ```
-  what a naive dashboard reports      ₹262,252
-  what Recoup actually recovered      ₹109,708      +28.7 pp over holdout
-  recovery spend                        ₹1,113
-  unresolved, sent to a human             3.4%
+  what a naive dashboard reports      ₹318,978
+  what Recoup actually recovered      ₹216,027      +23.3 pp over holdout
+  recovery spend                        ₹1,260
+  unresolved, sent to a human             5.0%
 ```
 
-The gap is the ~21% of customers who pay us with no help at all. Every recovery
+The gap is the ~18% of customers who pay us with no help at all. Every recovery
 tool without a holdout is quietly taking credit for them.
 
-Across 20 seeds: **28 pp ± 7.** See [CALIBRATION.md](CALIBRATION.md) for the
+Across 20 seeds: **24 pp ± 4**, with a mean return of **209x** on recovery spend. See [CALIBRATION.md](CALIBRATION.md) for the
 variance table, the sensitivity sweep, and a plain list of every prior that is a
 judgement call rather than a measurement.
 

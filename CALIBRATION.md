@@ -10,16 +10,17 @@ having to hunt.
 
 ## What the harness reports
 
-**Variance across seeds.** Same world, different random draws. On a 400-event
-cohort across 12 seeds:
+**Variance across seeds.** Same world, different random draws. On a 600-event
+cohort across 20 seeds (`python3 calibrate.py`):
 
 | Measure | Mean | Range | SD |
 |---|---|---|---|
-| lift over holdout | 27.6 pp | 10.6 – 37.5 | 6.8 |
-| holdout recovery rate | 21.8% | 14.8 – 35.1 | 6.1 |
-| exception rate | 3.4% | 2.5 – 4.9 | 0.7 |
+| lift over holdout | 23.6 pp | 15.1 – 33.6 | 4.1 |
+| holdout recovery rate | 19.5% | 15.6 – 25.6 | 3.1 |
+| return on recovery spend | 209x | 97x – 349x | 68x |
+| exception rate | 3.1% | 2.0 – 5.0 | 0.8 |
 
-The claim is a lift of **28 pp ± 7 on this cohort**, not a single run. The
+The claim is a lift of **24 pp ± 4 on this cohort**, not a single run. The
 spread is real and we report it rather than picking seed 7 and calling it a day.
 
 **Sensitivity to the invented world.** `EFFICACY_SCALE` in `generator.py` scales
@@ -27,11 +28,11 @@ the true probability that any intervention works. Sweeping it:
 
 | World efficacy | Holdout | Worked | Lift | Incremental |
 |---|---|---|---|---|
-| 0.20 | 22.7% | 37.2% | 14.5 pp | ₹58,812 |
-| 0.30 | 21.4% | 41.8% | 20.4 pp | ₹92,194 |
-| **0.42 (shipped)** | 21.1% | 50.5% | 29.4 pp | ₹129,785 |
-| 0.60 | 23.5% | 58.0% | 34.5 pp | ₹173,336 |
-| 0.80 | 24.6% | 65.2% | 40.6 pp | ₹223,092 |
+| 0.20 | 23.2% | 34.0% | 10.8 pp | ₹82,596 |
+| 0.30 | 24.1% | 37.9% | 13.9 pp | ₹125,493 |
+| **0.42 (shipped)** | 21.1% | 45.1% | 24.0 pp | ₹153,614 |
+| 0.60 | 20.8% | 51.5% | 30.7 pp | ₹236,655 |
+| 0.80 | 20.7% | 59.2% | 38.5 pp | ₹259,124 |
 
 Two things to read off this table. The lift moves monotonically with the world's
 true efficacy, in the direction and magnitude you would expect — the agent is
@@ -51,7 +52,7 @@ independent of the agent and therefore a valid counterfactual.
 
 ## What this project does not claim
 
-- **Not** that a real merchant would see a 28 pp lift. The absolute number is a
+- **Not** that a real merchant would see a 24 pp lift. The absolute number is a
   property of a world we invented and it moves with the table above.
 - **Not** that the model is doing the heavy lifting. Rules classify ~93% of
   events. The model handles the residue and writes copy.

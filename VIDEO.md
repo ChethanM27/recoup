@@ -170,7 +170,7 @@ The number is a demonstration. The method is what I'm submitting."
 | 2:15 | llm.py | the model gets a vote, not a veto |
 | 3:00 | demo_failure.py live | zero calls while the circuit is open |
 | 3:45 | dashboard hero | my number is smaller because it's honest |
-| 4:20 | calibrate.py | ±7 across 20 seeds, plus sensitivity |
+| 4:20 | calibrate.py | ±4 across 20 seeds, plus sensitivity |
 | 4:40 | face | the method is the submission |
 
 ## Delivery notes
