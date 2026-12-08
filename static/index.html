@@ -580,6 +580,7 @@ async function boot(){
     `<b>${short(s.at_risk)}</b> on the line`,
     `<b>${s.control.n}</b> left untouched`,
     `gateway <b>${p.gateway_mode}</b>`,
+    `model <b>${p.llm_provider==="demo"?"demo (canned)":p.llm_provider}</b>`,
   ].map(x=>`<div class="pill">${x}</div>`).join("")
    +`<div class="pill live"><i></i>live</div>`;
 

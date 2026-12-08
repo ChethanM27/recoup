@@ -63,6 +63,35 @@ jobs:
           done
           curl -sf http://localhost:8000/ | grep -q "Recoup" && echo "  dashboard ok"
 
+      - name: Demo mode uses canned model replies, no key
+        env:
+          LLM_PROVIDER: demo
+        run: |
+          python run_sim.py --n 400
+          python -c "
+          from recoup.generator import generate_cohort
+          from recoup.engine import run_batch
+          from recoup.policy import Guardrails
+          from recoup.llm import LLM
+          *_, stats = run_batch(generate_cohort(n=400, seed=7), Guardrails(),
+                                db_path=':memory:', llm=LLM())
+          assert stats['llm_provider'] == 'demo', stats
+          assert stats['llm_copy'] > 0 and stats['llm_failures'] == 0, stats
+          print('  demo mode ok', stats['llm_diagnoses'], 'diagnoses', stats['llm_copy'], 'messages')
+          "
+
+      - name: Docker image builds and serves the demo
+        if: matrix.python-version == '3.12'
+        run: |
+          docker build -t recoup-demo .
+          docker run -d -p 8080:8000 recoup-demo
+          for i in $(seq 1 40); do
+            curl -sf http://localhost:8080/api/summary >/dev/null && break
+            sleep 2
+          done
+          curl -sf http://localhost:8080/api/summary | grep -q '"llm_provider": "demo"' \
+            && echo "  container ok, demo mode on"
+
       - name: No secrets committed
         run: |
           if grep -rniE "rzp_(test|live)_[a-z0-9]{10,}" . \
