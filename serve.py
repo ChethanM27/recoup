@@ -416,7 +416,8 @@ def main():
     ap.add_argument("--n", type=int, default=600)
     ap.add_argument("--seed", type=int, default=7)
     ap.add_argument("--holdout", type=float, default=0.20)
-    ap.add_argument("--port", type=int, default=8000)
+    # Hosts like Render and Railway tell the app which port to use via $PORT.
+    ap.add_argument("--port", type=int, default=int(os.environ.get("PORT", 8000)))
     args = ap.parse_args()
 
     print(f"  building batch of {args.n} events ...")

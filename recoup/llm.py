@@ -56,9 +56,13 @@ class LLMUnavailable(Exception):
 
 class LLM:
     """
-    provider: "gemini" | "anthropic" | "openai" | "none"
+    provider: "gemini" | "anthropic" | "openai" | "demo" | "none"
     With provider "none" (or no key) every call falls back to deterministic
     templates, so the repo runs end to end for a reviewer with no API key.
+    With provider "demo" no network call is ever made: complete() returns a
+    canned reply that looks like model output, and that reply still goes
+    through the same parser and validators as a real one. This is what the
+    public demo runs, so visitors never cost money.
     """
 
     def __init__(self, provider=None, api_key=None, model=None, timeout=25):
@@ -70,7 +74,10 @@ class LLM:
             "anthropic": "claude-sonnet-4-6",
             "openai": "gpt-4o-mini",
         }.get(self.provider, "")
-        if not self.api_key:
+        if self.provider == "demo":
+            self.model = "canned"
+            self.api_key = ""          # demo mode never uses a key, even if one is set
+        elif not self.api_key:
             self.provider = "none"
         self.calls = 0
         self.failures = 0
@@ -84,6 +91,8 @@ class LLM:
             raise LLMUnavailable("no provider configured")
         self.calls += 1
         try:
+            if self.provider == "demo":
+                return _demo_reply(system, user)
             if self.provider == "gemini":
                 return self._gemini(system, user)
             if self.provider == "anthropic":
@@ -339,3 +348,39 @@ def validate_proposed_action(proposed: str, cause: RootCause) -> tuple:
         return None, (f"{action.value} is not in the {cause.value} playbook "
                       f"({[a.value for a in PLAYBOOKS[cause].candidates]})")
     return action, "in playbook; still subject to all gates"
+
+
+# ------------------------------------------------------------- demo mode
+
+# Canned answers for the long-tail error reasons the rules cannot match.
+# They are written the way a cautious model would answer: one confident
+# guess, and an honest UNKNOWN for codes that carry no real signal.
+DEMO_DIAGNOSES = {
+    "psp_unavailable_x9": ("TRANSIENT_RAIL", 0.80,
+                           "PSP unavailable is a provider-side outage, not the customer."),
+    "bank_reference_missing": ("UNKNOWN", 0.30,
+                               "A missing bank reference does not say why the payment failed."),
+    "acquirer_unmapped_code": ("UNKNOWN", 0.20,
+                               "An unmapped acquirer code carries no usable signal."),
+}
+
+DEMO_COPY = ("Hi! Aapka Rs {amt} ka payment poora nahi ho paya. Jab time mile, "
+             "yahan se ek click mein kar sakte hain: {{link}} Reply STOP to opt out.")
+
+
+def _demo_reply(system: str, user: str) -> str:
+    """
+    Stand-in for a model call in demo mode. Returns a JSON string, exactly like
+    a real provider would, so diagnose() and write_copy() parse and validate it
+    the same way. Nothing here touches the network.
+    """
+    facts = json.loads(user)
+    if system == DIAGNOSIS_SYSTEM:
+        cause, conf, why = DEMO_DIAGNOSES.get(
+            facts.get("error_reason"),
+            ("UNKNOWN", 0.0, "Demo mode has no canned answer for this code."))
+        return json.dumps({"cause": cause, "confidence": conf, "rationale": why})
+    if system == COPY_SYSTEM:
+        amt = f"{facts['amount_rupees']:,}"
+        return json.dumps({"message": DEMO_COPY.format(amt=amt)})
+    raise LLMUnavailable("demo mode got an unexpected prompt")

@@ -353,11 +353,13 @@ def report(world, L, hist, rounds, per_round):
 
     print("\n\n  WHAT IT REFUSED TO LEARN")
     probs = check_invariants(L)
-    print(f"\n    actions invented outside a playbook      {'0  \u2713' if not probs else len(probs)}")
+    # Kept outside the f-strings: Python < 3.12 forbids backslashes inside {}.
+    ok = "0  \u2713"
+    print(f"\n    actions invented outside a playbook      {ok if not probs else len(probs)}")
     print(f"    forbidden retries resurrected            "
-          f"{'0  \u2713' if not any('retry' in p for p in probs) else 'FAIL'}")
+          f"{ok if not any('retry' in p for p in probs) else 'FAIL'}")
     print(f"    risk declines moved off zero             "
-          f"{'0  \u2713' if not any('zero' in p for p in probs) else 'FAIL'}")
+          f"{ok if not any('zero' in p for p in probs) else 'FAIL'}")
     for p in probs:
         print(f"      \u2717 {p}")
     print("\n    Learning reorders the options inside a playbook. It cannot add")

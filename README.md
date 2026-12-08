@@ -12,6 +12,42 @@ Razorpay, and measures the result against a control group it never touched.
 
 Retrying isn't recovery. Diagnosing is.
 
+**Live demo:** _link coming once deployed_ — runs in demo mode: rules engine,
+mock Razorpay, and canned model replies. No API keys, no per-visitor cost.
+(Free hosting sleeps when idle, so the first load can take ~30–60 seconds.)
+
+### Run it locally in 30 seconds
+
+    git clone https://github.com/ChethanM27/recoup.git
+    cd recoup
+    LLM_PROVIDER=demo python3 serve.py      # open http://localhost:8000
+
+On Windows PowerShell:
+
+    $env:LLM_PROVIDER="demo"; $env:PYTHONIOENCODING="utf-8"; python serve.py
+
+Or with Docker (this is exactly what the live demo runs):
+
+    docker build -t recoup . && docker run -p 8000:8000 recoup
+
+### Model modes
+
+| `LLM_PROVIDER` | what the model layer does | needs a key |
+|---|---|---|
+| `none` (default) | no model; unmatched failures go to a human, copy uses templates | no |
+| `demo` | canned model replies, passed through the **same** parser and validators | no |
+| `anthropic` / `gemini` / `openai` | real model call, same validators | yes, `LLM_API_KEY` in `.env` |
+
+Demo mode lives in `recoup/llm.py` (`_demo_reply`). It returns JSON strings
+exactly as a provider would, so the demo exercises the real validation path
+rather than skipping it.
+
+### Deploy your own copy (Render, free)
+
+`render.yaml` and `Dockerfile` are in the repo. On Render: **New → Blueprint**,
+pick this repo, **Apply**. It builds the Dockerfile, sets `LLM_PROVIDER=demo`,
+and serves on the `$PORT` Render provides.
+
 ---
 
 ## If you only read one thing
@@ -70,7 +106,7 @@ To run against real Razorpay test mode and a live model, copy `.env.example` to
 
 ## Run it
 
-No install step. No dependencies. Python 3.9+ and nothing else.
+No install step. No dependencies. Python 3.10+ and nothing else.
 
     python3 serve.py                  # dashboard at localhost:8000  ← start here
     python3 run_sim.py --n 600        # the same batch, as a terminal report
