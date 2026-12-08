@@ -106,7 +106,7 @@ To run against real Razorpay test mode and a live model, copy `.env.example` to
 
 ## Run it
 
-No install step. No dependencies. Python 3.9+ and nothing else.
+No install step. No dependencies. Python 3.10+ and nothing else.
 
     python3 serve.py                  # dashboard at localhost:8000  ← start here
     python3 run_sim.py --n 600        # the same batch, as a terminal report
