@@ -12,7 +12,7 @@ Razorpay, and measures the result against a control group it never touched.
 
 Retrying isn't recovery. Diagnosing is.
 
-**Live demo:** _link coming once deployed_ — runs in demo mode: rules engine,
+**Live demo: https://recoup-le1x.onrender.com** — runs in demo mode: rules engine,
 mock Razorpay, and canned model replies. No API keys, no per-visitor cost.
 (Free hosting sleeps when idle, so the first load can take ~30–60 seconds.)
 
